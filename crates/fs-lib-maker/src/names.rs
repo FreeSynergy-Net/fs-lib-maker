@@ -1,10 +1,11 @@
 //! Pattern: Value Object - the small named things a recipe is made of (a being, a parameter name, a seed).
 
+use std::borrow::Cow;
 use std::fmt;
 
 /// The kind of being (or thing) a maker makes (`humanoid`, `quadruped`, `box`). Stable: it is stored with the recipe.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub struct Being(String);
+pub struct Being(Cow<'static, str>);
 
 /// The name of one parameter inside a maker (`height`, `leg.length`). Stable: it is stored with the recipe.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -18,7 +19,13 @@ impl Being {
     /// A kind of being, by its stable name (outer edge: a stored recipe or a maker's own table).
     #[must_use]
     pub fn named(name: &str) -> Self {
-        Self(name.to_owned())
+        Self(Cow::Owned(name.to_owned()))
+    }
+
+    /// A kind of being with a fixed name, for the constants below (a maker names its kinds once, as constants).
+    #[must_use]
+    pub const fn fixed(name: &'static str) -> Self {
+        Self(Cow::Borrowed(name))
     }
 
     /// The stable name.
@@ -26,6 +33,15 @@ impl Being {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+
+    /// A labelled box of a given size: the kind of the null maker.
+    pub const BOX: Self = Self::fixed("box");
+    /// An upright biped.
+    pub const HUMANOID: Self = Self::fixed("humanoid");
+    /// A four-legged being.
+    pub const QUADRUPED: Self = Self::fixed("quadruped");
+    /// A winged being.
+    pub const WINGED: Self = Self::fixed("winged");
 }
 
 impl ParameterKey {
@@ -68,6 +84,30 @@ impl fmt::Display for Being {
 }
 
 impl fmt::Display for ParameterKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// The text the drawing half of a maker reads (the share code of a generator, a line of parameters of the null maker). Never empty.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GeneratorText(String);
+
+impl GeneratorText {
+    /// A text, or `None` when it is empty (an empty text says nothing to the drawing half).
+    #[must_use]
+    pub fn of(text: String) -> Option<Self> {
+        (!text.is_empty()).then_some(Self(text))
+    }
+
+    /// The text.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for GeneratorText {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0)
     }

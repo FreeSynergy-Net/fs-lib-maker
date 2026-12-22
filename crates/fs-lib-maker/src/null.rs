@@ -2,7 +2,7 @@
 
 use fs_kernel_registry::Keyed;
 
-use crate::{Being, MakeError, MakeModel, Parameter, Recipe, Unit};
+use crate::{Being, GeneratorText, MakeError, MakeModel, Parameter, Recipe, Unit};
 
 /// The null maker, key `null`: one kind (`box`) with a size. Used when no maker is found for a class, and by tests and the parameter
 /// panel before a real maker is pinned.
@@ -17,11 +17,11 @@ impl Keyed for NullMaker {
 
 impl MakeModel for NullMaker {
     fn beings(&self) -> Vec<Being> {
-        vec![Being::named("box")]
+        vec![Being::BOX]
     }
 
     fn parameters(&self, being: &Being) -> Result<Vec<Parameter>, MakeError> {
-        if being.as_str() != "box" {
+        if *being != Being::BOX {
             return Err(MakeError::UnknownBeing(being.clone()));
         }
         Ok(vec![
@@ -33,13 +33,14 @@ impl MakeModel for NullMaker {
         ])
     }
 
-    fn text(&self, recipe: &Recipe) -> Result<String, MakeError> {
+    fn text(&self, recipe: &Recipe) -> Result<GeneratorText, MakeError> {
         self.check(recipe)?;
-        Ok(recipe
+        let line = recipe
             .values()
             .iter()
             .map(|(k, v)| format!("{k}={v}"))
             .collect::<Vec<_>>()
-            .join(";"))
+            .join(";");
+        GeneratorText::of(line).ok_or_else(|| MakeError::UnknownBeing(recipe.being().clone()))
     }
 }

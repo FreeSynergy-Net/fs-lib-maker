@@ -2,7 +2,7 @@
 
 use fs_kernel_registry::{Keyed, Registry};
 
-use crate::{Being, MakeError, Parameter, ParameterKey, Recipe, Seed};
+use crate::{Being, GeneratorText, MakeError, Parameter, ParameterKey, Recipe, Seed};
 
 /// Pattern: Strategy (in a Registry) - one way to make a model from a recipe; this is its describing half. Pure: no drawing, no
 /// storage, no random source of its own (a seed is a parameter).
@@ -40,7 +40,7 @@ pub trait MakeModel: Keyed {
     ///
     /// # Errors
     /// As [`MakeModel::check`].
-    fn text(&self, recipe: &Recipe) -> Result<String, MakeError>;
+    fn text(&self, recipe: &Recipe) -> Result<GeneratorText, MakeError>;
 
     /// The recipe a new model of this kind starts with: every parameter at its default.
     ///

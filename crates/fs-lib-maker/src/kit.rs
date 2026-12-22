@@ -46,12 +46,16 @@ impl MakerRule for Rule {
 /// Never: the rule keys are distinct.
 #[must_use]
 pub fn maker_rules() -> Registry<dyn MakerRule> {
-    let rules: [Rule; 5] = [
+    let rules: [Rule; 6] = [
         Rule("parameters-have-distinct-keys", distinct_keys),
         Rule("defaults-inside-ranges", defaults_fit),
         Rule("start-recipe-is-valid-and-has-text", start_passes),
         Rule("same-seed-same-model", same_seed_same_model),
         Rule("refuses-unknown-and-out-of-range", refuses_strangers),
+        Rule(
+            "refuses-a-recipe-longer-than-its-parameters",
+            refuses_overlong,
+        ),
     ];
     let mut all: Registry<dyn MakerRule> = Registry::new();
     for rule in rules {
@@ -88,9 +92,7 @@ fn defaults_fit(maker: &dyn MakeModel, being: &Being) -> Result<(), String> {
 fn start_passes(maker: &dyn MakeModel, being: &Being) -> Result<(), String> {
     let start = maker.start(being).map_err(|e| said(&e))?;
     maker.check(&start).map_err(|e| said(&e))?;
-    if maker.text(&start).map_err(|e| said(&e))?.is_empty() {
-        return Err("empty text".into());
-    }
+    maker.text(&start).map_err(|e| said(&e))?;
     Ok(())
 }
 
@@ -133,4 +135,17 @@ fn refuses_strangers(maker: &dyn MakeModel, being: &Being) -> Result<(), String>
         }
         _ => Ok(()),
     }
+}
+
+/// A recipe with more values than the kind has parameters can only name a parameter the kind does not have: refused, never cut short.
+fn refuses_overlong(maker: &dyn MakeModel, being: &Being) -> Result<(), String> {
+    let count = maker.parameters(being).map_err(|e| said(&e))?.len();
+    let mut recipe = maker.start(being).map_err(|e| said(&e))?;
+    for at in 0..=count {
+        recipe = recipe.with(&ParameterKey::named(&format!("extra-{at}")), 0);
+    }
+    if maker.check(&recipe).is_ok() {
+        return Err("a recipe with more values than parameters was accepted".into());
+    }
+    Ok(())
 }

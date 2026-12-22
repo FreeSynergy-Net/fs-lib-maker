@@ -17,13 +17,13 @@ fn a_maker_is_found_by_its_key_and_a_second_one_under_the_key_is_refused() {
     makers.register(Box::new(NullMaker)).expect("first");
     assert!(makers.register(Box::new(NullMaker)).is_err());
     let found = makers.get("null").expect("found");
-    let start = found.start(&Being::named("box")).expect("start");
+    let start = found.start(&Being::BOX).expect("start");
     assert_eq!(start.value(&ParameterKey::named("height")), Some(500));
 }
 
 #[test]
 fn the_humanoid_rig_has_parents_before_children_and_refuses_other_beings() {
-    let rig = HumanoidRigger.rig(&Being::named("humanoid")).expect("rig");
+    let rig = HumanoidRigger.rig(&Being::HUMANOID).expect("rig");
     assert_eq!(rig.bones().len(), 15);
     for (at, bone) in rig.bones().iter().enumerate() {
         assert!(bone.parent().is_none_or(|p| p < at), "{}", bone.name());

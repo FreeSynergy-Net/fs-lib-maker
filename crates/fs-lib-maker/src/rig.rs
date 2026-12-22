@@ -78,7 +78,7 @@ const HUMANOID: [(&str, Option<&str>); 15] = [
 
 impl Rigger for HumanoidRigger {
     fn rig(&self, being: &Being) -> Result<Rig, MakeError> {
-        if being.as_str() != "humanoid" {
+        if *being != Being::HUMANOID {
             return Err(MakeError::NotRiggable(being.clone()));
         }
         let bones = HUMANOID

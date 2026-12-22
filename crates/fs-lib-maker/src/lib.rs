@@ -25,7 +25,7 @@ pub mod kit;
 pub use error::MakeError;
 pub use figure::FigureGenerator;
 pub use maker::{MakeModel, Makers};
-pub use names::{Being, ParameterKey, Seed};
+pub use names::{Being, GeneratorText, ParameterKey, Seed};
 pub use null::NullMaker;
 pub use parameter::{Parameter, Unit};
 pub use recipe::Recipe;
