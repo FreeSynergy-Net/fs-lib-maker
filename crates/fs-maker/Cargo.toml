@@ -1,0 +1,21 @@
+[package]
+name = "fs-maker"
+description = "How a model is made from parameters: the base trait MakeModel, FigureGenerator (a maker of beings), the composed Rigger, the registry, the null maker and the conformance kit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[features]
+# The rules every maker keeps, as objects a test runs against ANY maker (`fs_maker::kit`). Test equipment, never in `default`.
+conformance = []
+
+[dependencies]
+# Keyed and Registry: the one registry type of the object model.
+fs-kernel-registry = { version = "0.8.2", registry = "freesynergy" }
+
+[[test]]
+name = "conformance"
+required-features = ["conformance"]
