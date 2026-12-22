@@ -14,7 +14,10 @@ impl Recipe {
     /// An empty recipe of a kind of being (every parameter at its default).
     #[must_use]
     pub fn of(being: Being) -> Self {
-        Self { being, values: Vec::new() }
+        Self {
+            being,
+            values: Vec::new(),
+        }
     }
 
     /// The kind of being.

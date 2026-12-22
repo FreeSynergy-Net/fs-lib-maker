@@ -32,13 +32,23 @@ impl Parameter {
     /// A parameter with a range. `min` above `max` or a default outside is a fault of the maker, found by the kit.
     #[must_use]
     pub fn new(key: &str, group: &str, unit: Unit, min: i64, max: i64, default: i64) -> Self {
-        Self { key: ParameterKey::named(key), group: group.to_owned(), unit, min, max, default, choices: Vec::new() }
+        Self {
+            key: ParameterKey::named(key),
+            group: group.to_owned(),
+            unit,
+            min,
+            max,
+            default,
+            choices: Vec::new(),
+        }
     }
 
     /// A choice parameter: a value is a position in `choices`; the range follows from them.
     #[must_use]
     pub fn choice(key: &str, group: &str, choices: &[&str], default: i64) -> Self {
-        let last = i64::try_from(choices.len()).unwrap_or(i64::MAX).saturating_sub(1);
+        let last = i64::try_from(choices.len())
+            .unwrap_or(i64::MAX)
+            .saturating_sub(1);
         Self {
             choices: choices.iter().map(|c| (*c).to_owned()).collect(),
             ..Self::new(key, group, Unit::Choice, 0, last, default)
@@ -96,7 +106,8 @@ impl Parameter {
     /// Whether range, default and choices fit each other.
     #[must_use]
     pub fn is_sound(&self) -> bool {
-        let choices_fit = self.unit != Unit::Choice || i64::try_from(self.choices.len()).is_ok_and(|n| self.min == 0 && self.max == n - 1);
+        let choices_fit = self.unit != Unit::Choice
+            || i64::try_from(self.choices.len()).is_ok_and(|n| self.min == 0 && self.max == n - 1);
         self.min <= self.max && self.allows(self.default) && choices_fit
     }
 }

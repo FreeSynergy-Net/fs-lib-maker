@@ -27,7 +27,9 @@ pub trait MakeModel: Keyed {
         for parameter in self.parameters(recipe.being())? {
             let (number, after) = seed.next();
             seed = after;
-            let span = u64::try_from(parameter.max().saturating_sub(parameter.min())).unwrap_or(0).saturating_add(1);
+            let span = u64::try_from(parameter.max().saturating_sub(parameter.min()))
+                .unwrap_or(0)
+                .saturating_add(1);
             let offset = i64::try_from(number % span).unwrap_or(0);
             next = next.with(parameter.key(), parameter.min().saturating_add(offset));
         }
@@ -45,7 +47,12 @@ pub trait MakeModel: Keyed {
     /// # Errors
     /// [`MakeError::UnknownBeing`].
     fn start(&self, being: &Being) -> Result<Recipe, MakeError> {
-        Ok(self.parameters(being)?.iter().fold(Recipe::of(being.clone()), |r, p| r.with(p.key(), p.default_value())))
+        Ok(self
+            .parameters(being)?
+            .iter()
+            .fold(Recipe::of(being.clone()), |r, p| {
+                r.with(p.key(), p.default_value())
+            }))
     }
 
     /// Whether the recipe names a known kind and only known parameters inside their ranges.
@@ -55,9 +62,15 @@ pub trait MakeModel: Keyed {
     fn check(&self, recipe: &Recipe) -> Result<(), MakeError> {
         let parameters = self.parameters(recipe.being())?;
         for (key, value) in recipe.values() {
-            let parameter = parameters.iter().find(|p| p.key() == key).ok_or_else(|| MakeError::UnknownParameter(key.clone()))?;
+            let parameter = parameters
+                .iter()
+                .find(|p| p.key() == key)
+                .ok_or_else(|| MakeError::UnknownParameter(key.clone()))?;
             if !parameter.allows(*value) {
-                return Err(MakeError::OutOfRange(ParameterKey::named(key.as_str()), *value));
+                return Err(MakeError::OutOfRange(
+                    ParameterKey::named(key.as_str()),
+                    *value,
+                ));
             }
         }
         Ok(())

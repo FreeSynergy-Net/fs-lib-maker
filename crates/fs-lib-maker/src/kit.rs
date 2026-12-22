@@ -17,7 +17,10 @@ pub trait MakerRule: Keyed {
 }
 
 /// A rule as a named function that is run for every kind of being of the maker.
-struct Rule(&'static str, fn(&dyn MakeModel, &Being) -> Result<(), String>);
+struct Rule(
+    &'static str,
+    fn(&dyn MakeModel, &Being) -> Result<(), String>,
+);
 
 impl Keyed for Rule {
     fn key(&self) -> &str {
@@ -31,7 +34,9 @@ impl MakerRule for Rule {
         if beings.is_empty() {
             return Err("no kind of being".into());
         }
-        beings.iter().try_for_each(|being| (self.1)(maker, being).map_err(|why| format!("{being}: {why}")))
+        beings
+            .iter()
+            .try_for_each(|being| (self.1)(maker, being).map_err(|why| format!("{being}: {why}")))
     }
 }
 
@@ -50,7 +55,8 @@ pub fn maker_rules() -> Registry<dyn MakerRule> {
     ];
     let mut all: Registry<dyn MakerRule> = Registry::new();
     for rule in rules {
-        all.register(Box::new(rule)).expect("rule keys are distinct");
+        all.register(Box::new(rule))
+            .expect("rule keys are distinct");
     }
     all
 }
@@ -92,7 +98,9 @@ fn same_seed_same_model(maker: &dyn MakeModel, being: &Being) -> Result<(), Stri
     let start = maker.start(being).map_err(|e| said(&e))?;
     let a = maker.reroll(&start, Seed::new(42)).map_err(|e| said(&e))?;
     let b = maker.reroll(&start, Seed::new(42)).map_err(|e| said(&e))?;
-    maker.check(&a).map_err(|no| format!("a rerolled recipe is refused: {no}"))?;
+    maker
+        .check(&a)
+        .map_err(|no| format!("a rerolled recipe is refused: {no}"))?;
     if a != b || a.being() != start.being() {
         return Err("the same seed gave two models, or another kind".into());
     }
@@ -104,12 +112,25 @@ fn refuses_strangers(maker: &dyn MakeModel, being: &Being) -> Result<(), String>
         return Err("an unknown kind of being was accepted".into());
     }
     let start = maker.start(being).map_err(|e| said(&e))?;
-    if maker.check(&start.clone().with(&ParameterKey::named("no-such-parameter"), 0)).is_ok() {
+    if maker
+        .check(
+            &start
+                .clone()
+                .with(&ParameterKey::named("no-such-parameter"), 0),
+        )
+        .is_ok()
+    {
         return Err("an unknown parameter was accepted".into());
     }
-    let bounded = maker.parameters(being).map_err(|e| said(&e))?.into_iter().find(|p| p.max() < i64::MAX);
+    let bounded = maker
+        .parameters(being)
+        .map_err(|e| said(&e))?
+        .into_iter()
+        .find(|p| p.max() < i64::MAX);
     match bounded {
-        Some(p) if maker.check(&start.with(p.key(), p.max() + 1)).is_ok() => Err(format!("{}: a value above the range was accepted", p.key())),
+        Some(p) if maker.check(&start.with(p.key(), p.max() + 1)).is_ok() => {
+            Err(format!("{}: a value above the range was accepted", p.key()))
+        }
         _ => Ok(()),
     }
 }

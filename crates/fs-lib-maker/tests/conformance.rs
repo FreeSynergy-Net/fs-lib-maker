@@ -28,6 +28,12 @@ fn the_humanoid_rig_has_parents_before_children_and_refuses_other_beings() {
     for (at, bone) in rig.bones().iter().enumerate() {
         assert!(bone.parent().is_none_or(|p| p < at), "{}", bone.name());
     }
-    assert_eq!(rig.bones().iter().filter(|b| b.parent().is_none()).count(), 1);
-    assert_eq!(HumanoidRigger.rig(&Being::named("horse")), Err(MakeError::NotRiggable(Being::named("horse"))));
+    assert_eq!(
+        rig.bones().iter().filter(|b| b.parent().is_none()).count(),
+        1
+    );
+    assert_eq!(
+        HumanoidRigger.rig(&Being::named("horse")),
+        Err(MakeError::NotRiggable(Being::named("horse")))
+    );
 }

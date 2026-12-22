@@ -35,6 +35,11 @@ impl MakeModel for NullMaker {
 
     fn text(&self, recipe: &Recipe) -> Result<String, MakeError> {
         self.check(recipe)?;
-        Ok(recipe.values().iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(";"))
+        Ok(recipe
+            .values()
+            .iter()
+            .map(|(k, v)| format!("{k}={v}"))
+            .collect::<Vec<_>>()
+            .join(";"))
     }
 }
