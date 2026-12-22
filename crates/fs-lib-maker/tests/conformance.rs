@@ -1,8 +1,8 @@
 //! The null maker keeps every rule; the same loop is the test of every real maker. And: a registry holds it by key; the humanoid
 //! rigger builds a skeleton whose parents come first.
 
-use fs_maker::kit::maker_rules;
-use fs_maker::{Being, HumanoidRigger, MakeError, Makers, NullMaker, ParameterKey, Rigger};
+use fs_lib_maker::kit::maker_rules;
+use fs_lib_maker::{Being, HumanoidRigger, MakeError, Makers, NullMaker, ParameterKey, Rigger};
 
 #[test]
 fn null_maker_keeps_every_rule() {

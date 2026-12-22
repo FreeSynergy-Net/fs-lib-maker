@@ -1,6 +1,6 @@
 # fs-lib-maker
 
-The base of the makers: how a model is made from parameters. One crate, `fs-maker`.
+The base of the makers: how a model is made from parameters. One crate, `fs-lib-maker`.
 
 - `MakeModel`: the base trait. A maker turns a typed `Recipe` (a kind of being plus whole-number parameters, never a mesh) into a model. This crate is the describing half: kinds, parameters with range and unit, check, reroll from a seed, text for the drawing half.
 - `FigureGenerator`: a kind of `MakeModel` that makes beings; it carries a composed `Rigger`.
