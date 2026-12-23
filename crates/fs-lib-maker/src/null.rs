@@ -35,12 +35,16 @@ impl MakeModel for NullMaker {
 
     fn text(&self, recipe: &Recipe) -> Result<GeneratorText, MakeError> {
         self.check(recipe)?;
-        let line = recipe
-            .values()
+        // Every parameter of the kind, the recipe's value or else its default: an empty recipe says its defaults.
+        let line = self
+            .parameters(recipe.being())?
             .iter()
-            .map(|(k, v)| format!("{k}={v}"))
+            .map(|p| {
+                let value = recipe.value(p.key()).unwrap_or_else(|| p.default_value());
+                format!("{}={value}", p.key())
+            })
             .collect::<Vec<_>>()
             .join(";");
-        GeneratorText::of(line).ok_or_else(|| MakeError::UnknownBeing(recipe.being().clone()))
+        GeneratorText::of(line).ok_or_else(|| MakeError::NoText(recipe.being().clone()))
     }
 }

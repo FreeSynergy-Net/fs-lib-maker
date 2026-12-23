@@ -16,6 +16,8 @@ pub enum MakeError {
     OutOfRange(ParameterKey, i64),
     /// The kind of being has no skeleton here.
     NotRiggable(Being),
+    /// The kind of being has no parameters, so there is no text to say (a maker with an empty parameter list).
+    NoText(Being),
 }
 
 impl MakeError {
@@ -27,6 +29,7 @@ impl MakeError {
             Self::UnknownParameter(_) => "maker-unknown-parameter",
             Self::OutOfRange(..) => "maker-out-of-range",
             Self::NotRiggable(_) => "maker-not-riggable",
+            Self::NoText(_) => "maker-no-text",
         }
     }
 }
@@ -34,7 +37,9 @@ impl MakeError {
 impl fmt::Display for MakeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::UnknownBeing(b) | Self::NotRiggable(b) => write!(f, "{}: {b}", self.code()),
+            Self::UnknownBeing(b) | Self::NotRiggable(b) | Self::NoText(b) => {
+                write!(f, "{}: {b}", self.code())
+            }
             Self::UnknownParameter(k) => write!(f, "{}: {k}", self.code()),
             Self::OutOfRange(k, v) => write!(f, "{}: {k}={v}", self.code()),
         }

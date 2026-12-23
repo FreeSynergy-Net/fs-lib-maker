@@ -5,7 +5,7 @@
 
 use fs_kernel_registry::{Keyed, Registry};
 
-use crate::{Being, MakeError, MakeModel, ParameterKey, Seed};
+use crate::{Being, MakeError, MakeModel, ParameterKey, Recipe, Seed};
 
 /// One rule; its key names it in the test output.
 pub trait MakerRule: Keyed {
@@ -46,7 +46,7 @@ impl MakerRule for Rule {
 /// Never: the rule keys are distinct.
 #[must_use]
 pub fn maker_rules() -> Registry<dyn MakerRule> {
-    let rules: [Rule; 6] = [
+    let rules: [Rule; 7] = [
         Rule("parameters-have-distinct-keys", distinct_keys),
         Rule("defaults-inside-ranges", defaults_fit),
         Rule("start-recipe-is-valid-and-has-text", start_passes),
@@ -56,6 +56,7 @@ pub fn maker_rules() -> Registry<dyn MakerRule> {
             "refuses-a-recipe-longer-than-its-parameters",
             refuses_overlong,
         ),
+        Rule("an-empty-recipe-says-the-defaults", empty_says_defaults),
     ];
     let mut all: Registry<dyn MakerRule> = Registry::new();
     for rule in rules {
@@ -146,6 +147,18 @@ fn refuses_overlong(maker: &dyn MakeModel, being: &Being) -> Result<(), String> 
     }
     if maker.check(&recipe).is_ok() {
         return Err("a recipe with more values than parameters was accepted".into());
+    }
+    Ok(())
+}
+
+/// A recipe with no values is every parameter at its default (`Recipe` says so): its text is the text of the start recipe, never a refusal.
+fn empty_says_defaults(maker: &dyn MakeModel, being: &Being) -> Result<(), String> {
+    let start = maker.start(being).map_err(|e| said(&e))?;
+    let empty = Recipe::of(being.clone());
+    let from_empty = maker.text(&empty).map_err(|e| said(&e))?;
+    let from_start = maker.text(&start).map_err(|e| said(&e))?;
+    if from_empty != from_start {
+        return Err("the text of an empty recipe is not the text of its defaults".into());
     }
     Ok(())
 }
