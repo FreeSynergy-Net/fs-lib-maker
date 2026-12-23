@@ -52,10 +52,7 @@ pub fn maker_rules() -> Registry<dyn MakerRule> {
         Rule("start-recipe-is-valid-and-has-text", start_passes),
         Rule("same-seed-same-model", same_seed_same_model),
         Rule("refuses-unknown-and-out-of-range", refuses_strangers),
-        Rule(
-            "refuses-a-recipe-longer-than-its-parameters",
-            refuses_overlong,
-        ),
+        Rule("refuses-many-unknown-keys-at-once", refuses_many_unknown),
         Rule("an-empty-recipe-says-the-defaults", empty_says_defaults),
     ];
     let mut all: Registry<dyn MakerRule> = Registry::new();
@@ -138,8 +135,8 @@ fn refuses_strangers(maker: &dyn MakeModel, being: &Being) -> Result<(), String>
     }
 }
 
-/// A recipe with more values than the kind has parameters can only name a parameter the kind does not have: refused, never cut short.
-fn refuses_overlong(maker: &dyn MakeModel, being: &Being) -> Result<(), String> {
+/// A recipe with more keys than the kind has parameters, none of them known: refused, never cut short (the keys are all unknown, as in rule 5; this rule is the many-at-once case).
+fn refuses_many_unknown(maker: &dyn MakeModel, being: &Being) -> Result<(), String> {
     let count = maker.parameters(being).map_err(|e| said(&e))?.len();
     let mut recipe = maker.start(being).map_err(|e| said(&e))?;
     for at in 0..=count {
